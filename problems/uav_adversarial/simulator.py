@@ -42,7 +42,8 @@ WORKER_ENV = {"PATH": "/usr/bin:/bin", "PYTHONHASHSEED": "0", "LANG": "C.UTF-8"}
 
 
 def harness_hash():
-    paths = [DIRECTORY / "simulator.py", DIRECTORY / "spec.py",
+    paths = [DIRECTORY / "simulator.py", DIRECTORY / "spec.py", DIRECTORY / "worker.py",
+             DIRECTORY / "scenario_context.py",
              DIRECTORY / "template/algorithm.py.txt", *sorted((DIRECTORY / "sim_config").glob("*")),
              Path(__file__).parents[2] / "evolution/testing/loader.py"]
     return hashlib.sha256(b"".join(p.read_bytes() for p in paths)).hexdigest()
@@ -106,40 +107,6 @@ def control(state, nominal, obstacles=()):
     return clip(value, MAX_ACCEL)
 
 
-WORKER_CODE = r'''
-import contextlib, io, json, sys, traceback
-sys.path.insert(0, "/harness")
-from pathlib import Path
-from evolution.testing.loader import load_algorithm
-
-class Log(io.TextIOBase):
-    def __init__(self): self.value = ""
-    def write(self, text):
-        self.value = (self.value + text)[-4096:]
-        return len(text)
-
-log = Log()
-def send(value):
-    data = json.dumps(value, allow_nan=False, separators=(",", ":"))
-    if len(data) > 65536: raise ValueError("decision output exceeds 64 KiB")
-    sys.__stdout__.write(data + "\n")
-    sys.__stdout__.flush()
-
-try:
-    with contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
-        solve = load_algorithm(Path("/candidate/algorithm.py"))
-    send({"ready": True})
-    for line in sys.stdin:
-        request = json.loads(line)
-        with contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
-            action = solve(request["observation"], request["seed"])
-        send({"action": action, "log": log.value})
-        log.value = ""
-except BaseException:
-    send({"error": traceback.format_exc(limit=5)[-4096:], "log": log.value})
-'''
-
-
 def sandbox_command(config, bindings):
     command = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session",
                "--cap-drop", "ALL", "--setenv", "PATH", "/usr/bin",
@@ -160,9 +127,7 @@ class DecisionWorker:
     """Persistent flight-local process, with OS isolation and bounded JSON IPC."""
     def __init__(self, directory, config):
         self.config, self.log, self.buffer = config, "", b""
-        self.temporary = tempfile.TemporaryDirectory(prefix="uav-decision-")
-        worker = Path(self.temporary.name) / "worker.py"
-        worker.write_text(WORKER_CODE)
+        worker = DIRECTORY / "worker.py"
         root = Path(__file__).parents[2]
         bindings = [(directory / "algorithm.py", "/candidate/algorithm.py"), (worker, "/worker.py"),
                     (root / "evolution/testing/loader.py", "/harness/evolution/testing/loader.py"),
@@ -230,7 +195,6 @@ class DecisionWorker:
         self.selector.close()
         self.process.stdin.close()
         self.process.stdout.close()
-        self.temporary.cleanup()
 
 
 class Flight:

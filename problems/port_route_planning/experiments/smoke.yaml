@@ -1,8 +1,0 @@
-experiment:
-  population_size: 2
-  generations: 1
-  seed: 42
-genetics:
-  elite_count: 1
-evaluation:
-  anomaly_analyst_count: 2

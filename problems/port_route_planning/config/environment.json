@@ -1,0 +1,19 @@
+{
+  "dt": 0.1,
+  "map_geometry": {
+    "virtual_corridors_enabled": true,
+    "virtual_lane_width_m": 3.5,
+    "connected_gap_max_m": 5.0,
+    "virtual_zone_width_m": 18.0,
+    "virtual_zone_max_gap_m": 120.0
+  },
+  "goal_position_tolerance_m": 0.75,
+  "goal_heading_tolerance_rad": 0.15,
+  "goal_speed_tolerance_mps": 0.15,
+  "goal_hold_s": 0.5,
+  "conflict_margin_m": 0.3,
+  "deadlock_seconds": 20.0,
+  "stall_seconds": 30.0,
+  "sweep_resolution_m": 0.15,
+  "footprint_spacing_m": 0.75
+}

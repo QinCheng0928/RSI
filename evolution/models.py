@@ -73,7 +73,7 @@ class ScenarioProposal(Model):
 
 class ScenarioSuite(Model):
     generation: int
-    scenarios: List[Scenario] = Field(min_length=1)
+    scenarios: List[Scenario] = Field(min_length=1, max_length=5)
     scenario_space_version: str
     rubric_version: str
 

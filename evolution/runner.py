@@ -200,16 +200,17 @@ class Evolution:
                     if stage == "EVALUATION":
                         suite = ScenarioSuite.model_validate(self.store.read(prefix + "/testing/suite.json"))
                         if (suite.generation != generation or suite.scenario_space_version != self.cfg.scenario_space.version
-                                or suite.rubric_version != self.cfg.rubric.rubric_version):
+                                or suite.rubric_version != self.cfg.rubric.rubric_version
+                                or len(suite.scenarios) > self.cfg.scenario_space.max_scenarios):
                             raise ContractError("saved scenario suite version/generation mismatch")
                         for scenario in suite.scenarios:
                             self.spec.validate_scenario(scenario)
                         execution = self.executor.load(pool, suite, prefix)
                     else:
-                        core = ([Scenario.model_validate(s) for s in previous["core"]] if population
-                                else [Scenario.model_validate(s) for s in self.cfg.core_scenarios])
+                        core = ([] if population else
+                                [Scenario.model_validate(s) for s in self.cfg.core_scenarios])
                         old = [Scenario.model_validate(s) for s in previous["suite"]]
-                        # Confirmed anomaly scenarios become regressions; retain older adaptive cases too.
+                        # Regression flags apply only to the current FIFO queue.
                         regression_ids = {f["scenario_id"] for f in previous["feedback"]}
                         regression = [s for s in old if s.scenario_id in regression_ids]
                         suite = self.tester.build(generation, core, old, regression,
@@ -220,8 +221,10 @@ class Evolution:
                     selected, report = self.selector.select(generation, assessments, comparisons, bootstrap=generation == 0)
                     covered = [{"scenario_id": s.scenario_id, "content_hash": s.content_hash,
                                 "purpose": s.purpose} for s in suite.scenarios]
+                    retained_hashes = {s.content_hash for s in suite.scenarios}
+                    seed_core = previous["core"] if population else self.cfg.core_scenarios
                     state = {"suite": [s.model_dump() for s in suite.scenarios],
-                        "core": previous["core"] if population else [s.model_dump() for s in suite.scenarios],
+                        "core": [s for s in seed_core if Scenario.model_validate(s).content_hash in retained_hashes],
                         "feedback": feedback, "coverage": {"covered_scenarios": covered}}
                     state_ref = self.store.save(prefix + "/runtime_state.json", state)
                     report_ref = self.store.save(prefix + "/evaluation/selection_report.json",

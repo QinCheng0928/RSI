@@ -1,0 +1,50 @@
+{
+  "scenario_id": "parallel_three",
+  "inputs": {
+    "duration_s": 90,
+    "controlled_vehicles": [
+      {
+        "id": "ART-0",
+        "kind": "ART",
+        "loaded": false,
+        "start": {
+          "lane_id": "14001_2.0.-1.-1",
+          "fraction": 0.2
+        },
+        "goal": {
+          "lane_id": "14001_2.0.-1.-1",
+          "fraction": 0.8
+        }
+      },
+      {
+        "id": "ART-1",
+        "kind": "ART",
+        "loaded": false,
+        "start": {
+          "lane_id": "14001_2.0.-3.-1",
+          "fraction": 0.2
+        },
+        "goal": {
+          "lane_id": "14001_2.0.-3.-1",
+          "fraction": 0.8
+        }
+      },
+      {
+        "id": "ART-2",
+        "kind": "ART",
+        "loaded": false,
+        "start": {
+          "lane_id": "14001_2.0.-5.-1",
+          "fraction": 0.2
+        },
+        "goal": {
+          "lane_id": "14001_2.0.-5.-1",
+          "fraction": 0.8
+        }
+      }
+    ],
+    "human_vehicles": []
+  },
+  "seed": 1,
+  "purpose": "coverage"
+}

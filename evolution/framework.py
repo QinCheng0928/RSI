@@ -42,6 +42,15 @@ class Simulator(Protocol):
 
 
 class ProblemSpec(ABC):
+    def scenario_generation_context(self, space: Any) -> Dict[str, Any]:
+        """Public domain facts for the black-box scenario designer.
+
+        Return JSON data derived from the same constants used by validation.
+        Include no candidate implementation, identity, or lineage. Optional so
+        existing problem specifications keep their current behavior.
+        """
+        return {}
+
     @abstractmethod
     def validate_scenario(self, scenario: Scenario) -> None:
         """Reject inputs outside the configured domain (raise ValueError)."""

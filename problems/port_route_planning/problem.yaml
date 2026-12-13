@@ -2,53 +2,278 @@ problem_id: port_route_planning
 spec: problems.port_route_planning.spec:SPEC
 template: template/algorithm.py.txt
 storage_root: runtime_data
-
 experiment:
   population_size: 10
   generations: 8
   seed: 42
-
 genetics:
   crossover_probability: 0.5
   mutation_probability: 0.5
   elite_count: 2
-
 evaluation:
   anomaly_analyst_count: 3
-
-# TODO: 接入实际仿真接口和沙箱；当前 run 会明确 RUN_ABORTED。
 execution:
-  simulator: problems.port_route_planning.simulator:PendingSimulator
-  # Complete Python simulation version: road environment, dynamics, and dependencies.
-  simulator_version: TODO
-  harness_hash: TODO
-  observation_schema_version: v1
-  external_inputs_hash: none
+  simulator: problems.port_route_planning.simulator:PortSimulator
+  simulator_version: port-direct-control-v1
+  harness_hash: 5b10250140068d873b56f7da71b60f47849bf367ab0682f0bef472c5e4b2b73f
+  observation_schema_version: port-control-v1
+  external_inputs_hash: b4a88d6f98d71167ed57e9f1a4bd37d777a1e11a953680618a83429bacdf91a1
   infra_retries: 1
-  timeout_seconds: 30
-  memory_mb: 512
-  environment: {}
-
+  timeout_seconds: 180
+  memory_mb: 1024
+  environment:
+    decision_timeout_seconds: 5.0
+    runtime_versions:
+      python: '3.8'
+      numpy: 1.24.4
+      shapely: 2.0.7
+      worker_python: '3.8'
 task:
-  goal: "TODO: 填写具体问题目标"
-  inputs: {observation: "TODO: 真实观测结构"}
-  outputs: {action: "TODO: 真实决策结构"}
-  hard_constraints: ["TODO: 确定性业务正确性约束"]
-  allowed_changes: [algorithm.py]
-
+  goal: Generate a Python multi-vehicle direct controller. Assigned controlled vehicles
+    must reach their fixed goals, stop and remain parked, efficiently without collision,
+    road departure, unsafe clearance conflict or deadlock. Fixed human drivers are
+    reactive disturbances.
+  inputs:
+    observation: step/time/dt/remaining_steps, controlled_ids, all vehicles with state/start/goal/size/limits,
+      previous_controls, goal_tolerances. static_map with all lane centerlines/successors
+      and drivable polygons is present at step 0 only; cache it in episode-local globals.
+    coordinates: Original local map metres; headings and equivalent steering angles
+      in radians. Exact field schema is in the algorithm template.
+    execution: One persistent Python 3.8 standard-library-only worker per episode.
+      solve(observation, seed) once per 0.1 simulated second. No online LLM calls.
+  outputs:
+    controls: Exactly one {vehicle_id, acceleration (m/s^2), steering_rate (rad/s)}
+      per active controlled ID. No action for humans/parked cars. Acceleration and
+      steering actuators saturate at physical limits; no reverse or automatic traffic
+      safety filter.
+  hard_constraints:
+  - All controlled vehicles reach their assigned goal pose and stop within duration_s.
+    Arrivals remain parked.
+  - No physical collision involving any vehicle, including human-human. Full oriented
+    footprints are checked through swept motion.
+  - No road-footprint departure. No unsafe vehicle clearance below 0.3 m (0.15 m expansion
+    per body).
+  - Respect lateral acceleration limits; no sustained cyclic vehicle wait deadlock.
+    Programmatic detectors are fixed.
+  - Use the same general policy across vehicle counts, types and seeds. Only algorithm.py
+    may change.
+  allowed_changes:
+  - algorithm.py
 scenario_space:
-  version: v1
-  types: [coverage, boundary, exploration, regression]
-  parameter_ranges: {TODO: "真实合法参数范围"}
-  validity_rules: ["TODO: 真实场景合法性约束"]
-
+  max_scenarios: 5
+  version: port-start-goal-v1
+  types:
+  - coverage
+  - boundary
+  - exploration
+  - regression
+  parameter_ranges:
+    duration_s:
+    - 5
+    - 300
+    controlled_vehicle_count:
+    - 1
+    - 12
+    human_vehicle_count:
+    - 0
+    - 8
+    total_vehicle_count:
+    - 1
+    - 16
+    seed:
+    - 0
+    - 2147483647
+    kind:
+    - ART
+    - internal
+    - external
+    loaded:
+    - false
+    - true
+    initial_speed_mps:
+    - 0
+    - 4
+    human_behavior:
+    - cautious
+    - normal
+    - assertive
+    fraction:
+    - 0
+    - 1
+    route_catalog:
+    - lane_id: 14001_2.0.-1.-1
+      start_fraction:
+      - 0.15
+      - 0.3
+      goal_fraction:
+      - 0.65
+      - 0.88
+    - lane_id: 14001_2.0.-3.-1
+      start_fraction:
+      - 0.15
+      - 0.3
+      goal_fraction:
+      - 0.65
+      - 0.88
+    - lane_id: 14001_2.0.-5.-1
+      start_fraction:
+      - 0.15
+      - 0.3
+      goal_fraction:
+      - 0.65
+      - 0.88
+    - lane_id: 15001_2.0.-1.-1
+      start_fraction:
+      - 0.15
+      - 0.3
+      goal_fraction:
+      - 0.65
+      - 0.88
+    - lane_id: 15001_2.0.-3.-1
+      start_fraction:
+      - 0.15
+      - 0.3
+      goal_fraction:
+      - 0.65
+      - 0.88
+    - lane_id: 15001_2.0.-5.-1
+      start_fraction:
+      - 0.15
+      - 0.3
+      goal_fraction:
+      - 0.65
+      - 0.88
+    interaction_templates: &id001
+    - scenario_id: single_straight
+      inputs:
+        duration_s: 90
+        controlled_vehicles:
+        - id: ART-0
+          kind: ART
+          loaded: false
+          start:
+            lane_id: 14001_2.0.-1.-1
+            fraction: 0.2
+          goal:
+            lane_id: 14001_2.0.-1.-1
+            fraction: 0.8
+        human_vehicles: []
+      seed: 1
+      purpose: coverage
+    - scenario_id: parallel_three
+      inputs:
+        duration_s: 90
+        controlled_vehicles:
+        - id: ART-0
+          kind: ART
+          loaded: false
+          start:
+            lane_id: 14001_2.0.-1.-1
+            fraction: 0.2
+          goal:
+            lane_id: 14001_2.0.-1.-1
+            fraction: 0.8
+        - id: ART-1
+          kind: ART
+          loaded: false
+          start:
+            lane_id: 14001_2.0.-3.-1
+            fraction: 0.2
+          goal:
+            lane_id: 14001_2.0.-3.-1
+            fraction: 0.8
+        - id: ART-2
+          kind: ART
+          loaded: false
+          start:
+            lane_id: 14001_2.0.-5.-1
+            fraction: 0.2
+          goal:
+            lane_id: 14001_2.0.-5.-1
+            fraction: 0.8
+        human_vehicles: []
+      seed: 1
+      purpose: coverage
+    - scenario_id: human_following
+      inputs:
+        duration_s: 120
+        controlled_vehicles:
+        - id: ART-0
+          kind: ART
+          loaded: false
+          start:
+            lane_id: 14001_2.0.-1.-1
+            fraction: 0.15
+          goal:
+            lane_id: 14001_2.0.-1.-1
+            fraction: 0.65
+        human_vehicles:
+        - id: human-0
+          kind: internal
+          loaded: false
+          start:
+            lane_id: 14001_2.0.-1.-1
+            fraction: 0.4
+          goal:
+            lane_id: 14001_2.0.-1.-1
+            fraction: 0.88
+          behavior: cautious
+      seed: 1
+      purpose: coverage
+    - scenario_id: human_crossing
+      inputs:
+        duration_s: 180
+        controlled_vehicles:
+        - id: ART-0
+          kind: ART
+          loaded: false
+          start:
+            lane_id: 238001_2.0.-1.-1
+            fraction: 0.06011145067772746
+          goal:
+            lane_id: 88001_1.0.-1.-1
+            fraction: 0.6267285227851814
+        human_vehicles:
+        - id: human-0
+          kind: internal
+          loaded: false
+          start:
+            lane_id: 42001_2.0.-5.-1
+            fraction: 1.0
+          goal:
+            lane_id: 88001_1.0.-5.-1
+            fraction: 0.626777366089983
+          behavior: normal
+      seed: 1
+      purpose: coverage
+  validity_rules:
+  - Scenario.inputs has exactly duration_s, controlled_vehicles, human_vehicles; seed
+    belongs at Scenario level.
+  - Each vehicle has id, kind, loaded, start/goal:{lane_id,fraction}; optional speed,
+    and human-only behavior. IDs unique.
+  - Use actual catalog/template lane IDs. Goals must have a directed route of 10..2000
+    metres from the start.
+  - All start and goal full footprints must fit the unchanged original road surface.
+  - No overlapping starting bodies or parking slots (0.5 m margin per vehicle). Humans
+    use internal/external specs.
+  - Do not supply commands, checks, arbitrary file paths, map/config changes or scoring
+    thresholds.
+  - Create feasible coverage/boundary/regression cases, not provably impossible collisions;
+    adapt provided crossing and following templates.
 rubric:
-  rubric_version: v1
+  rubric_version: port-safety-efficiency-v1
   principles:
-    - "Satisfy hard task constraints first; consider advantages in preference comparisons only when supported by actual behavioral evidence."
-    - "Consider stability, efficiency, robustness, and complementary strategies; do not use anomaly counts as a proxy for quality."
-  tradeoff_guidance: "Explain tradeoffs in the actual task context; allow ties or incomparable judgments when evidence is insufficient."
-
+  - Programmatic safety and goal-completion correctness come first.
+  - Among eligible controllers compare completion makespan, mean arrival, waiting,
+    smoothness, physical saturation and robustness across matched seeds and human
+    profiles.
+  - Use decision and trajectory evidence. Prolonged stops are not automatically deadlock;
+    distinguish queueing from cyclic waiting.
+  - Never use anomaly counts as a quality score. Report tradeoffs and insufficient
+    evidence.
+  tradeoff_guidance: Prefer efficient coordinated progress without sacrificing clearance
+    or dynamics. Evaluate the complete common scenario suite; allow ties/incomparable
+    judgments.
 models:
   local:
     base_url: http://127.0.0.1:8000/v1
@@ -60,13 +285,12 @@ models:
     model: DeepSeek-V4.1-Flash
     structured_output: json_object
     parameters: {}
-
 agents:
-  generator: local
-  tester: local
-  analysts: [local]
-  independence: local
-  arbiter: local
-  preference: local
-
-core_scenarios: []
+  generator: cloud
+  tester: cloud
+  analysts:
+  - cloud
+  independence: cloud
+  arbiter: cloud
+  preference: cloud
+core_scenarios: *id001

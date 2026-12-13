@@ -75,6 +75,7 @@ class TaskSpec(Model):
 
 class ScenarioSpace(Model):
     version: str
+    max_scenarios: int = Field(default=5, strict=True, ge=1, le=5)
     types: List[str]
     parameter_ranges: Dict[str, Any]
     validity_rules: List[str]

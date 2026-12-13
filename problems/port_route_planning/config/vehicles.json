@@ -1,0 +1,123 @@
+{
+  "vehicles": {
+    "ART": {
+      "empty": {
+        "length": 14.843,
+        "width": 2.812,
+        "front_axle": 4.6,
+        "rear_axle": 4.6,
+        "min_radius": 10.0,
+        "acceleration": 2.0,
+        "braking": 4.0,
+        "max_speed": 9.722222222222221,
+        "lateral_accel_limit": 1.0,
+        "corner_steering_utilization": 0.85,
+        "turn_speed": 2.2222222222222223,
+        "steering_rate": 0.13962634015954636,
+        "gap": 6.0,
+        "headway": 4.0,
+        "four_wheel_steer": true,
+        "max_steer": 0.460766922526503
+      },
+      "loaded": {
+        "length": 14.843,
+        "width": 2.812,
+        "front_axle": 4.6,
+        "rear_axle": 4.6,
+        "min_radius": 10.0,
+        "acceleration": 0.5,
+        "braking": 1.0,
+        "max_speed": 2.7777777777777777,
+        "lateral_accel_limit": 1.0,
+        "corner_steering_utilization": 0.85,
+        "turn_speed": 1.3888888888888888,
+        "steering_rate": 0.13962634015954636,
+        "gap": 6.0,
+        "headway": 4.0,
+        "four_wheel_steer": true,
+        "max_steer": 0.460766922526503
+      }
+    },
+    "internal": {
+      "empty": {
+        "length": 17.0,
+        "width": 2.55,
+        "front_axle": 4.4,
+        "rear_axle": 7.92,
+        "min_radius": 8.3,
+        "acceleration": 2.0,
+        "braking": 6.0,
+        "max_speed": 9.722222222222221,
+        "lateral_accel_limit": 1.0,
+        "corner_steering_utilization": 0.85,
+        "turn_speed": 2.7777777777777777,
+        "steering_rate": 0.3490658503988659,
+        "gap": 15.0,
+        "headway": 4.0,
+        "four_wheel_steer": false,
+        "max_steer": 0.9779393924456535
+      },
+      "loaded": {
+        "length": 17.0,
+        "width": 2.55,
+        "front_axle": 4.4,
+        "rear_axle": 7.92,
+        "min_radius": 8.3,
+        "acceleration": 0.5,
+        "braking": 1.0,
+        "max_speed": 9.722222222222221,
+        "lateral_accel_limit": 1.0,
+        "corner_steering_utilization": 0.85,
+        "turn_speed": 2.7777777777777777,
+        "steering_rate": 0.3490658503988659,
+        "gap": 15.0,
+        "headway": 4.0,
+        "four_wheel_steer": false,
+        "max_steer": 0.9779393924456535
+      }
+    },
+    "external": {
+      "empty": {
+        "length": 17.0,
+        "width": 2.55,
+        "front_axle": 4.4,
+        "rear_axle": 7.92,
+        "min_radius": 8.3,
+        "acceleration": 2.0,
+        "braking": 6.0,
+        "max_speed": 9.722222222222221,
+        "lateral_accel_limit": 1.0,
+        "turn_speed": 2.7777777777777777,
+        "steering_rate": 0.3490658503988659,
+        "gap": 15.0,
+        "headway": 4.0,
+        "four_wheel_steer": false,
+        "max_steer": 0.9779393924456535
+      },
+      "loaded": {
+        "length": 17.0,
+        "width": 2.55,
+        "front_axle": 4.4,
+        "rear_axle": 7.92,
+        "min_radius": 8.3,
+        "acceleration": 0.5,
+        "braking": 1.0,
+        "max_speed": 9.722222222222221,
+        "lateral_accel_limit": 1.0,
+        "turn_speed": 2.7777777777777777,
+        "steering_rate": 0.3490658503988659,
+        "gap": 15.0,
+        "headway": 4.0,
+        "four_wheel_steer": false,
+        "max_steer": 0.9779393924456535
+      }
+    }
+  },
+  "notes": {
+    "ART": "DCV worksheet, mapped to ART by user. Symmetric four-wheel steering equivalent; no crab mode.",
+    "truck_steering_rate": "20 deg/s placeholder: source only says speed-dependent lookup, no lookup supplied.",
+    "loaded_truck_speed": "35 km/h port cap; loaded speed not specified in sheet; turn speed 10 km/h.",
+    "radius_definition": "Centre reference radius. Four-wheel ART equivalent wheelbase=4.6m; truck rigid equivalent=12.32m, no articulation.",
+    "geometry": "Truck body/axle distances are copied independently from spreadsheet; needs CAD calibration."
+  }
+}

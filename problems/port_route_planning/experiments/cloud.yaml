@@ -1,0 +1,9 @@
+# Use the existing remote DeepSeek profile for every framework role.
+# Credentials remain in .env; no keys are stored in experiment artifacts.
+agents:
+  generator: cloud
+  tester: cloud
+  analysts: [cloud]
+  independence: cloud
+  arbiter: cloud
+  preference: cloud

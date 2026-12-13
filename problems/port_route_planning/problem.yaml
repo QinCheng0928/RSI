@@ -15,7 +15,7 @@ evaluation:
 execution:
   simulator: problems.port_route_planning.simulator:PortSimulator
   simulator_version: port-direct-control-v1
-  harness_hash: 5b10250140068d873b56f7da71b60f47849bf367ab0682f0bef472c5e4b2b73f
+  harness_hash: 683a6233e5f8f8769f04469cf51d4a0e3096d6f5bee2da2b879da924b0f61670
   observation_schema_version: port-control-v1
   external_inputs_hash: b4a88d6f98d71167ed57e9f1a4bd37d777a1e11a953680618a83429bacdf91a1
   infra_retries: 1

@@ -174,14 +174,27 @@ class PortSimulator:
 
     def check_readiness(self, config):
         if config.simulator_version != SIMULATOR_VERSION or config.harness_hash != harness_hash():
-            raise InfrastructureError('port simulator version/harness fingerprint mismatch; run --refresh-hash')
+            raise InfrastructureError(
+                'port simulator version/harness fingerprint mismatch; after reviewing environment changes, '
+                'update execution.simulator_version and execution.harness_hash in '
+                'problems/port_route_planning/problem.yaml, then use a new run ID. '
+                'Print current values from the LLM root: python -c "from '
+                'problems.port_route_planning.simulator import SIMULATOR_VERSION, harness_hash; '
+                'print(SIMULATOR_VERSION); print(harness_hash())"')
         if config.environment.get('runtime_versions') != runtime_versions():
-            raise InfrastructureError('port runtime dependencies changed; review then run --refresh-hash')
+            raise InfrastructureError(
+                'port runtime dependencies changed; after reviewing dependency changes, update '
+                'execution.environment.runtime_versions in problems/port_route_planning/problem.yaml, '
+                'then use a new run ID. Print current versions from the LLM root: python -c "from '
+                'problems.port_route_planning.simulator import runtime_versions; print(runtime_versions())"')
         if config.observation_schema_version != OBSERVATION_VERSION:
             raise InfrastructureError('unsupported port observation schema')
         expected_map = hashlib.sha256(MAP_FILE.read_bytes()).hexdigest()
         if config.external_inputs_hash != expected_map:
-            raise InfrastructureError('port map fingerprint mismatch')
+            raise InfrastructureError(
+                'port map fingerprint mismatch; after reviewing map changes, update '
+                'execution.external_inputs_hash in problems/port_route_planning/problem.yaml to '
+                + expected_map + ', and refresh execution.harness_hash; then use a new run ID')
         timeout = config.environment.get('decision_timeout_seconds')
         if type(timeout) not in (int,float) or not math.isfinite(timeout) or timeout<=0:
             raise InfrastructureError('decision_timeout_seconds must be finite and positive')

@@ -1,0 +1,55 @@
+{
+  "inputs": {
+    "controlled_vehicles": [
+      {
+        "goal": {
+          "fraction": 0.5851889604804854,
+          "lane_id": "88001_1.0.-1.-1"
+        },
+        "id": "expl_c1",
+        "kind": "ART",
+        "loaded": false,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.4751063299267749,
+          "lane_id": "238001_2.0.-1.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.5851889604804862,
+          "lane_id": "88001_1.0.-5.-1"
+        },
+        "id": "expl_c2",
+        "kind": "external",
+        "loaded": true,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.7964066790880431,
+          "lane_id": "42001_2.0.-5.-1"
+        }
+      }
+    ],
+    "duration_s": 220.0,
+    "human_vehicles": [
+      {
+        "behavior": "assertive",
+        "goal": {
+          "fraction": 0.7523858063320527,
+          "lane_id": "88001_1.0.-1.-1"
+        },
+        "id": "expl_h1",
+        "kind": "internal",
+        "loaded": false,
+        "speed": 1.0,
+        "start": {
+          "fraction": 0.08359842292578362,
+          "lane_id": "88001_1.0.-1.-1"
+        }
+      }
+    ]
+  },
+  "purpose": "exploration: cross-lane ART and external entries from 238001 and 42001 into separate 88001 lanes while an assertive human already occupies the ART target lane and continues to a farther slot.",
+  "scenario_id": "explore_target_lane_human_88001_v1",
+  "seed": 611
+}

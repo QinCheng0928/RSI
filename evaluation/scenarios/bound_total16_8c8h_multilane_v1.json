@@ -1,0 +1,244 @@
+{
+  "inputs": {
+    "controlled_vehicles": [
+      {
+        "goal": {
+          "fraction": 0.5936342875122379,
+          "lane_id": "14001_2.0.-1.-1"
+        },
+        "id": "b_c1",
+        "kind": "ART",
+        "loaded": true,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.25441469464810196,
+          "lane_id": "14001_2.0.-1.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.5936342875122366,
+          "lane_id": "14001_2.0.-3.-1"
+        },
+        "id": "b_c2",
+        "kind": "external",
+        "loaded": true,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.25441469464810135,
+          "lane_id": "14001_2.0.-3.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.5936342875122362,
+          "lane_id": "14001_2.0.-5.-1"
+        },
+        "id": "b_c3",
+        "kind": "internal",
+        "loaded": false,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.25441469464810124,
+          "lane_id": "14001_2.0.-5.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.7020113051293926,
+          "lane_id": "15001_2.0.-1.-1"
+        },
+        "id": "b_c4",
+        "kind": "ART",
+        "loaded": false,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.2340037683764642,
+          "lane_id": "15001_2.0.-1.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.7020113051293914,
+          "lane_id": "15001_2.0.-3.-1"
+        },
+        "id": "b_c5",
+        "kind": "external",
+        "loaded": false,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.23400376837646378,
+          "lane_id": "15001_2.0.-3.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.7020113051293901,
+          "lane_id": "15001_2.0.-5.-1"
+        },
+        "id": "b_c6",
+        "kind": "internal",
+        "loaded": true,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.2340037683764634,
+          "lane_id": "15001_2.0.-5.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.619427417068478,
+          "lane_id": "42001_2.0.-5.-1"
+        },
+        "id": "b_c7",
+        "kind": "ART",
+        "loaded": true,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.26546889302934773,
+          "lane_id": "42001_2.0.-5.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.5851889604804854,
+          "lane_id": "88001_1.0.-1.-1"
+        },
+        "id": "b_c8",
+        "kind": "external",
+        "loaded": true,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.25079526877735087,
+          "lane_id": "88001_1.0.-1.-1"
+        }
+      }
+    ],
+    "duration_s": 300.0,
+    "human_vehicles": [
+      {
+        "behavior": "cautious",
+        "goal": {
+          "fraction": 0.4240244910801699,
+          "lane_id": "14001_2.0.-1.-1"
+        },
+        "id": "b_h1",
+        "kind": "internal",
+        "loaded": false,
+        "speed": 0.3,
+        "start": {
+          "fraction": 0.08480489821603399,
+          "lane_id": "14001_2.0.-1.-1"
+        }
+      },
+      {
+        "behavior": "normal",
+        "goal": {
+          "fraction": 0.42402449108016893,
+          "lane_id": "14001_2.0.-3.-1"
+        },
+        "id": "b_h2",
+        "kind": "external",
+        "loaded": false,
+        "speed": 0.5,
+        "start": {
+          "fraction": 0.08480489821603379,
+          "lane_id": "14001_2.0.-3.-1"
+        }
+      },
+      {
+        "behavior": "assertive",
+        "goal": {
+          "fraction": 0.4240244910801687,
+          "lane_id": "14001_2.0.-5.-1"
+        },
+        "id": "b_h3",
+        "kind": "internal",
+        "loaded": true,
+        "speed": 0.8,
+        "start": {
+          "fraction": 0.08480489821603374,
+          "lane_id": "14001_2.0.-5.-1"
+        }
+      },
+      {
+        "behavior": "cautious",
+        "goal": {
+          "fraction": 0.5460087928784164,
+          "lane_id": "15001_2.0.-1.-1"
+        },
+        "id": "b_h4",
+        "kind": "external",
+        "loaded": false,
+        "speed": 0.2,
+        "start": {
+          "fraction": 0.07800125612548806,
+          "lane_id": "15001_2.0.-1.-1"
+        }
+      },
+      {
+        "behavior": "normal",
+        "goal": {
+          "fraction": 0.5460087928784155,
+          "lane_id": "15001_2.0.-3.-1"
+        },
+        "id": "b_h5",
+        "kind": "internal",
+        "loaded": true,
+        "speed": 0.6,
+        "start": {
+          "fraction": 0.07800125612548792,
+          "lane_id": "15001_2.0.-3.-1"
+        }
+      },
+      {
+        "behavior": "assertive",
+        "goal": {
+          "fraction": 0.5460087928784146,
+          "lane_id": "15001_2.0.-5.-1"
+        },
+        "id": "b_h6",
+        "kind": "external",
+        "loaded": false,
+        "speed": 0.8,
+        "start": {
+          "fraction": 0.07800125612548779,
+          "lane_id": "15001_2.0.-5.-1"
+        }
+      },
+      {
+        "behavior": "normal",
+        "goal": {
+          "fraction": 0.4424481550489128,
+          "lane_id": "42001_2.0.-5.-1"
+        },
+        "id": "b_h7",
+        "kind": "internal",
+        "loaded": false,
+        "speed": 0.5,
+        "start": {
+          "fraction": 0.08848963100978256,
+          "lane_id": "42001_2.0.-5.-1"
+        }
+      },
+      {
+        "behavior": "cautious",
+        "goal": {
+          "fraction": 0.41799211462891805,
+          "lane_id": "88001_1.0.-1.-1"
+        },
+        "id": "b_h8",
+        "kind": "external",
+        "loaded": true,
+        "speed": 0.3,
+        "start": {
+          "fraction": 0.08359842292578362,
+          "lane_id": "88001_1.0.-1.-1"
+        }
+      }
+    ]
+  },
+  "purpose": "boundary: maximum total fleet of 16 vehicles (8 controlled plus 8 human) and maximum 300 s duration, using one ordered controlled-human pair on each of eight disjoint suggested-slot lanes.",
+  "scenario_id": "bound_total16_8c8h_multilane_v1",
+  "seed": 607
+}

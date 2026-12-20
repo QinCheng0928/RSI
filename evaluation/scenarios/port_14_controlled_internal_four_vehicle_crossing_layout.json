@@ -1,0 +1,67 @@
+{
+  "scenario_id": "port_14_controlled_internal_four_vehicle_crossing_layout",
+  "inputs": {
+    "duration_s": 240,
+    "controlled_vehicles": [
+      {
+        "id": "ART-test",
+        "kind": "internal",
+        "loaded": false,
+        "start": {
+          "lane_id": "238001_2.0.-1.-1",
+          "fraction": 0.06011145067772746
+        },
+        "goal": {
+          "lane_id": "88001_1.0.-1.-1",
+          "fraction": 0.6267285227851814
+        }
+      }
+    ],
+    "human_vehicles": [
+      {
+        "id": "internal-test",
+        "kind": "internal",
+        "loaded": false,
+        "start": {
+          "lane_id": "42001_2.0.-5.-1",
+          "fraction": 1.0
+        },
+        "goal": {
+          "lane_id": "88001_1.0.-5.-1",
+          "fraction": 0.626777366089983
+        },
+        "behavior": "normal"
+      },
+      {
+        "id": "third",
+        "kind": "external",
+        "loaded": false,
+        "start": {
+          "lane_id": "42001_2.0.-3.-1",
+          "fraction": 0.25
+        },
+        "goal": {
+          "lane_id": "88001_1.0.-3.-1",
+          "fraction": 0.63
+        },
+        "behavior": "normal"
+      },
+      {
+        "id": "fourth",
+        "kind": "internal",
+        "loaded": false,
+        "start": {
+          "lane_id": "126001_2.0.-1.-1",
+          "fraction": 0.2
+        },
+        "goal": {
+          "lane_id": "239001_1.0.-1.-1",
+          "fraction": 0.65
+        },
+        "behavior": "normal"
+      }
+    ]
+  },
+  "seed": 11,
+  "purpose": "coverage"
+}

@@ -1,0 +1,39 @@
+{
+  "scenario_id": "port_09_art_following_layout",
+  "inputs": {
+    "duration_s": 150,
+    "controlled_vehicles": [
+      {
+        "id": "follower",
+        "kind": "ART",
+        "loaded": false,
+        "start": {
+          "lane_id": "250001_5.0.-1.-1",
+          "fraction": 0.03999995666778079
+        },
+        "goal": {
+          "lane_id": "250001_5.0.-1.-1",
+          "fraction": 0.85
+        }
+      }
+    ],
+    "human_vehicles": [
+      {
+        "id": "leader",
+        "kind": "internal",
+        "loaded": false,
+        "start": {
+          "lane_id": "250001_5.0.-1.-1",
+          "fraction": 0.36000024664069524
+        },
+        "goal": {
+          "lane_id": "250001_5.0.-1.-1",
+          "fraction": 0.9900008175248682
+        },
+        "behavior": "normal"
+      }
+    ]
+  },
+  "seed": 11,
+  "purpose": "coverage"
+}

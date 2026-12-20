@@ -1,0 +1,39 @@
+{
+  "inputs": {
+    "controlled_vehicles": [
+      {
+        "goal": {
+          "fraction": 0.7020113051293914,
+          "lane_id": "15001_2.0.-3.-1"
+        },
+        "id": "reg_c1",
+        "kind": "ART",
+        "loaded": true,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.07800125612548792,
+          "lane_id": "15001_2.0.-3.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.8580138173803671,
+          "lane_id": "15001_2.0.-3.-1"
+        },
+        "id": "reg_c2",
+        "kind": "external",
+        "loaded": true,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.23400376837646378,
+          "lane_id": "15001_2.0.-3.-1"
+        }
+      }
+    ],
+    "duration_s": 150.0,
+    "human_vehicles": []
+  },
+  "purpose": "regression: loaded ART followed by a loaded external vehicle on one 15001 lane, preserving ordering over a longer 75 m run to verify loaded speed limits and parked-goal clearance.",
+  "scenario_id": "reg_loaded_art_external_15001_far_v1",
+  "seed": 609
+}

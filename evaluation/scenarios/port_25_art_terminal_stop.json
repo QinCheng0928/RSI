@@ -1,0 +1,24 @@
+{
+  "scenario_id": "port_25_art_terminal_stop",
+  "inputs": {
+    "duration_s": 150,
+    "controlled_vehicles": [
+      {
+        "id": "follower",
+        "kind": "ART",
+        "loaded": false,
+        "start": {
+          "lane_id": "250001_5.0.-1.-1",
+          "fraction": 0.03999995666778079
+        },
+        "goal": {
+          "lane_id": "250001_5.0.-1.-1",
+          "fraction": 0.9800008084632142
+        }
+      }
+    ],
+    "human_vehicles": []
+  },
+  "seed": 11,
+  "purpose": "coverage"
+}

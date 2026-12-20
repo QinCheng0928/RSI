@@ -1,0 +1,39 @@
+{
+  "scenario_id": "port_16_art_human_crossing_offset_layout",
+  "inputs": {
+    "duration_s": 180,
+    "controlled_vehicles": [
+      {
+        "id": "ART-test",
+        "kind": "ART",
+        "loaded": false,
+        "start": {
+          "lane_id": "238001_2.0.-1.-1",
+          "fraction": 0.3967338173507299
+        },
+        "goal": {
+          "lane_id": "88001_1.0.-1.-1",
+          "fraction": 0.6267285227851814
+        }
+      }
+    ],
+    "human_vehicles": [
+      {
+        "id": "internal-test",
+        "kind": "internal",
+        "loaded": false,
+        "start": {
+          "lane_id": "42001_2.0.-5.-1",
+          "fraction": 0.7725558637161458
+        },
+        "goal": {
+          "lane_id": "88001_1.0.-5.-1",
+          "fraction": 0.626777366089983
+        },
+        "behavior": "normal"
+      }
+    ]
+  },
+  "seed": 11,
+  "purpose": "coverage"
+}

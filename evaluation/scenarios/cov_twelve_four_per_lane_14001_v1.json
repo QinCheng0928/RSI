@@ -1,0 +1,179 @@
+{
+  "inputs": {
+    "controlled_vehicles": [
+      {
+        "goal": {
+          "fraction": 0.25441469464810196,
+          "lane_id": "14001_2.0.-1.-1"
+        },
+        "id": "cov12_c1",
+        "kind": "external",
+        "loaded": false,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.08480489821603399,
+          "lane_id": "14001_2.0.-1.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.4240244910801699,
+          "lane_id": "14001_2.0.-1.-1"
+        },
+        "id": "cov12_c2",
+        "kind": "ART",
+        "loaded": true,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.25441469464810196,
+          "lane_id": "14001_2.0.-1.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.5936342875122379,
+          "lane_id": "14001_2.0.-1.-1"
+        },
+        "id": "cov12_c3",
+        "kind": "internal",
+        "loaded": false,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.4240244910801699,
+          "lane_id": "14001_2.0.-1.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.7632440839443059,
+          "lane_id": "14001_2.0.-1.-1"
+        },
+        "id": "cov12_c4",
+        "kind": "external",
+        "loaded": true,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.5936342875122379,
+          "lane_id": "14001_2.0.-1.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.25441469464810135,
+          "lane_id": "14001_2.0.-3.-1"
+        },
+        "id": "cov12_c5",
+        "kind": "internal",
+        "loaded": true,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.08480489821603379,
+          "lane_id": "14001_2.0.-3.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.42402449108016893,
+          "lane_id": "14001_2.0.-3.-1"
+        },
+        "id": "cov12_c6",
+        "kind": "external",
+        "loaded": false,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.25441469464810135,
+          "lane_id": "14001_2.0.-3.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.5936342875122366,
+          "lane_id": "14001_2.0.-3.-1"
+        },
+        "id": "cov12_c7",
+        "kind": "ART",
+        "loaded": false,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.42402449108016893,
+          "lane_id": "14001_2.0.-3.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.7632440839443041,
+          "lane_id": "14001_2.0.-3.-1"
+        },
+        "id": "cov12_c8",
+        "kind": "ART",
+        "loaded": true,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.5936342875122366,
+          "lane_id": "14001_2.0.-3.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.25441469464810124,
+          "lane_id": "14001_2.0.-5.-1"
+        },
+        "id": "cov12_c9",
+        "kind": "ART",
+        "loaded": true,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.08480489821603374,
+          "lane_id": "14001_2.0.-5.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.4240244910801687,
+          "lane_id": "14001_2.0.-5.-1"
+        },
+        "id": "cov12_c10",
+        "kind": "internal",
+        "loaded": false,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.25441469464810124,
+          "lane_id": "14001_2.0.-5.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.5936342875122362,
+          "lane_id": "14001_2.0.-5.-1"
+        },
+        "id": "cov12_c11",
+        "kind": "external",
+        "loaded": true,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.4240244910801687,
+          "lane_id": "14001_2.0.-5.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.7632440839443038,
+          "lane_id": "14001_2.0.-5.-1"
+        },
+        "id": "cov12_c12",
+        "kind": "internal",
+        "loaded": false,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.5936342875122362,
+          "lane_id": "14001_2.0.-5.-1"
+        }
+      }
+    ],
+    "duration_s": 180.0,
+    "human_vehicles": []
+  },
+  "purpose": "coverage: maximum 12 controlled vehicles, four per lane across three parallel 14001 lanes, mixed ART/internal/external kinds and loaded states, each moving one safe suggested-slot spacing forward without overtaking.",
+  "scenario_id": "cov_twelve_four_per_lane_14001_v1",
+  "seed": 608
+}

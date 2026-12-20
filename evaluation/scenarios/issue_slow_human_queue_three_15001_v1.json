@@ -1,0 +1,69 @@
+{
+  "inputs": {
+    "controlled_vehicles": [
+      {
+        "goal": {
+          "fraction": 0.3900062806274389,
+          "lane_id": "15001_2.0.-5.-1"
+        },
+        "id": "issue3_c1",
+        "kind": "ART",
+        "loaded": true,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.07800125612548779,
+          "lane_id": "15001_2.0.-5.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.5460087928784146,
+          "lane_id": "15001_2.0.-5.-1"
+        },
+        "id": "issue3_c2",
+        "kind": "external",
+        "loaded": true,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.2340037683764634,
+          "lane_id": "15001_2.0.-5.-1"
+        }
+      },
+      {
+        "goal": {
+          "fraction": 0.7020113051293901,
+          "lane_id": "15001_2.0.-5.-1"
+        },
+        "id": "issue3_c3",
+        "kind": "internal",
+        "loaded": false,
+        "speed": 0.0,
+        "start": {
+          "fraction": 0.3900062806274389,
+          "lane_id": "15001_2.0.-5.-1"
+        }
+      }
+    ],
+    "duration_s": 240.0,
+    "human_vehicles": [
+      {
+        "behavior": "cautious",
+        "goal": {
+          "fraction": 0.8580138173803658,
+          "lane_id": "15001_2.0.-5.-1"
+        },
+        "id": "issue3_h1",
+        "kind": "internal",
+        "loaded": false,
+        "speed": 0.3,
+        "start": {
+          "fraction": 0.5460087928784146,
+          "lane_id": "15001_2.0.-5.-1"
+        }
+      }
+    ]
+  },
+  "purpose": "issue-driven: three controlled vehicles queued behind a cautious slow human on the same lane; the human must clear successive controlled goals while controlled vehicles stop in monotone order without deadlock or rear-end collision.",
+  "scenario_id": "issue_slow_human_queue_three_15001_v1",
+  "seed": 610
+}

@@ -15,14 +15,14 @@ evaluation:
 execution:
   simulator: problems.port_route_planning.simulator:PortSimulator
   simulator_version: port-direct-control-v1
-  harness_hash: 683a6233e5f8f8769f04469cf51d4a0e3096d6f5bee2da2b879da924b0f61670
+  harness_hash: a2dd27e64466e8d97d265e1f205732f1dd71e20d519f2552fc93bbbaa0c695e5
   observation_schema_version: port-control-v1
   external_inputs_hash: b4a88d6f98d71167ed57e9f1a4bd37d777a1e11a953680618a83429bacdf91a1
   infra_retries: 1
-  timeout_seconds: 180
+  timeout_seconds: 1800
   memory_mb: 1024
   environment:
-    decision_timeout_seconds: 5.0
+    decision_timeout_seconds: 30.0
     runtime_versions:
       python: '3.8'
       numpy: 1.24.4
@@ -32,7 +32,8 @@ task:
   goal: Generate a Python multi-vehicle direct controller. Assigned controlled vehicles
     must reach their fixed goals, stop and remain parked, efficiently without collision,
     road departure, unsafe clearance conflict or deadlock. Fixed human drivers are
-    reactive disturbances.
+    reactive disturbances. Support up to 100 controlled vehicles plus 8 humans,
+    including long cross-district routes through multiple junctions and bends.
   inputs:
     observation: step/time/dt/remaining_steps, controlled_ids, all vehicles with state/start/goal/size/limits,
       previous_controls, goal_tolerances. static_map with all lane centerlines/successors
@@ -61,25 +62,45 @@ task:
   - algorithm.py
 scenario_space:
   max_scenarios: 5
-  version: port-start-goal-v1
+  version: port-start-goal-v2
   types:
   - coverage
   - boundary
   - exploration
   - regression
   parameter_ranges:
+    generation_targets:
+      controlled_fleet_bands: [[20, 40], [40, 70], [80, 100]]
+      preferred_route_distance_m: [300, 1500]
+      preferred_distinct_junctions: 3
+      preferred_heading_change_rad: 1.57
+      guidance:
+      - Most newly proposed scenarios should use at least 20 controlled vehicles;
+        include an 80..100 controlled-vehicle stress case in each proposal when
+        the supplied placement capacity and reachable routes permit it.
+      - Keep human count in 0..8; 100 controlled plus 8 humans is legal.
+      - Most vehicle routes should connect different road districts over several
+        junctions and bends. Avoid suites dominated by nearby same-lane endpoints,
+        parallel short straights or a single easy turn.
+      - Combine crossing, merging and shared-corridor traffic. Distribute all
+        initial bodies and parked goals; never create impossible blocked parking.
+      - Choose duration from route distance, vehicle/load speeds and waiting margin,
+        up to 1800 simulation seconds. Loaded ART needs at least about 720 seconds
+        for 2000 metres even before turning or queueing.
+      - Small regression cases remain useful; these targets guide generation and
+        are not extra schema fields or hard acceptance thresholds.
     duration_s:
     - 5
-    - 300
+    - 1800
     controlled_vehicle_count:
     - 1
-    - 12
+    - 100
     human_vehicle_count:
     - 0
     - 8
     total_vehicle_count:
     - 1
-    - 16
+    - 108
     seed:
     - 0
     - 2147483647
@@ -251,15 +272,19 @@ scenario_space:
     belongs at Scenario level.
   - Each vehicle has id, kind, loaded, start/goal:{lane_id,fraction}; optional speed,
     and human-only behavior. IDs unique.
-  - Use actual catalog/template lane IDs. Goals must have a directed route of 10..2000
+  - Use actual domain_context.lane_catalog or template lane IDs. Goals must have a directed route of 10..2000
     metres from the start.
   - All start and goal full footprints must fit the unchanged original road surface.
   - No overlapping starting bodies or parking slots (0.5 m margin per vehicle). Humans
     use internal/external specs.
   - Do not supply commands, checks, arbitrary file paths, map/config changes or scoring
     thresholds.
-  - Create feasible coverage/boundary/regression cases, not provably impossible collisions;
-    adapt provided crossing and following templates.
+  - Create feasible coverage/boundary/regression cases, not provably impossible collisions.
+    Treat the small straight/following templates as regression seeds, not the dominant
+    design. Follow generation_targets and measured long_route_examples for large,
+    geographically varied, multi-junction scenarios; do not reuse identical parking slots.
+  - At most 100 controlled vehicles, 8 humans and 108 total; duration_s is 5..1800.
+    Cross-district route examples and complexity targets are guidance, not extra inputs.
 rubric:
   rubric_version: port-safety-efficiency-v1
   principles:

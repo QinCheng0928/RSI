@@ -35,6 +35,18 @@ def relevant_lanes(space):
         for name in ('controlled_vehicles','human_vehicles'):
             for row in scenario.get('inputs',{}).get(name,[]):
                 lanes.update(row[key]['lane_id'] for key in ('start','goal'))
+    # Spread endpoint candidates over the map instead of only a few parallel roads.
+    road = road_map()
+    groups = {}
+    for key in sorted(road.main_component):
+        if road.lanes[key].get('virtual') or road.line_stations[key][-1] < 70:
+            continue
+        pose = road.lane_pose(key, 0.5)
+        cell = (int(pose['x'] // 180), int(pose['y'] // 180))
+        groups.setdefault(cell, []).append(key)
+    for cell in sorted(groups):
+        # Long lanes offer parking capacity; multiple cells offer distinct districts.
+        lanes.update(sorted(groups[cell], key=lambda k: (-road.line_stations[k][-1], k))[:2])
     return tuple(sorted(lanes))
 
 
@@ -83,6 +95,52 @@ def geometry_context(lanes):
             ]}
 
 
+@lru_cache(maxsize=8)
+def long_route_examples(lanes):
+    """Measured directed routes between already body-checked placement slots.
+
+    Facts support prompting only; route metrics are not new acceptance gates.
+    """
+    road = road_map()
+    grouped = {}
+    for slot in geometry_context(lanes)['suggested_placement_layout']:
+        grouped.setdefault(slot['lane_id'], []).append(slot)
+    examples = []
+    keys = sorted(grouped)
+    for first in keys:
+        start = grouped[first][0]
+        # Bound prompt construction cost while trying widely separated districts.
+        targets = sorted((k for k in keys if k != first),
+                         key=lambda k: (-math.hypot(grouped[k][-1]['x']-start['x'],
+                                                    grouped[k][-1]['y']-start['y']), k))
+        for last in targets[::max(1, len(targets)//6)][:6]:
+            goal = grouped[last][-1]
+            try:
+                route = road.route(first, last)
+                points = road.route_points(route, start, goal)
+            except ValueError:
+                continue
+            length = sum(math.hypot(b[0]-a[0], b[1]-a[1]) for a,b in zip(points,points[1:]))
+            if not 300 <= length <= ROUTE_DISTANCE_RANGE_M[1]:
+                continue
+            bearings = [math.atan2(b[1]-a[1],b[0]-a[0]) for a,b in zip(points,points[1:])
+                        if math.hypot(b[0]-a[0],b[1]-a[1]) > 0.01]
+            heading_change = sum(abs(wrap(b-a)) for a,b in zip(bearings,bearings[1:]))
+            junctions = sorted({str(road.lanes[k]['junctionId']) for k in route
+                                if road.lanes[k].get('junctionId') is not None})
+            roads = {road.lanes[k].get('roadId') or k for k in route}
+            examples.append({'start':{'lane_id':first,'fraction':start['fraction']},
+                'goal':{'lane_id':last,'fraction':goal['fraction']},
+                'start_slot_id':start['slot_id'],'goal_slot_id':goal['slot_id'],
+                'route_distance_m':round(length,3),'distinct_junction_count':len(junctions),
+                'distinct_road_count':len(roads),'total_heading_change_rad':round(heading_change,3),
+                'route_lane_ids':route})
+            break
+    # Prefer multi-junction routes but retain geometric diversity across origins.
+    return sorted(examples, key=lambda r: (-min(r['distinct_junction_count'],4),
+                  -min(r['total_heading_change_rad'],6.28), -r['route_distance_m']))[:32]
+
+
 def build_context(space):
     dimensions = {}
     for (kind,loaded),spec in sorted(SPECS.items()):
@@ -109,6 +167,8 @@ def build_context(space):
                 'instruction':'Compute station gap first; do not assume a fraction difference of 0.13 is safe. Full body checks still decide validity.'})
             break
     return {'scenario_inputs_schema':inputs_schema(),'vehicle_specs':dimensions,
+        'long_route_examples':copy.deepcopy(long_route_examples(relevant_lanes(space))),
+        'generation_targets':space.parameter_ranges.get('generation_targets', {}),
         'limits':{'controlled_max':MAX_CONTROLLED,'human_max':MAX_HUMANS,'total_max':MAX_TOTAL,
                   'route_distance_m':list(ROUTE_DISTANCE_RANGE_M),'seed_integer_range':[0,MAX_SEED]},
         'placement_rules':{'margin_per_body_m':PLACEMENT_MARGIN_M,
@@ -120,12 +180,16 @@ def build_context(space):
             'aligned_pair_minimum_center_gaps':required_gaps},
         'worked_spacing_examples':examples,
         'preflight_checklist':[
-            'Use only declared schema keys and real lane IDs; check finite numeric types, IDs and counts including total<=16.',
+            'Use only declared schema keys and real lane IDs; controlled<=%d, human<=%d, total<=%d.' % (MAX_CONTROLLED,MAX_HUMANS,MAX_TOTAL),
             'Match kind/loaded speed limits, and human-only behavior. Human ART is not supported.',
             'Check road-contained full footprints, not centers, at every start and goal.',
             'Check every start pair and every goal pair, including all human endpoints; touching placement margins is invalid.',
             'Convert fractions to metres using the supplied lane length before evaluating parking capacity.',
             'Verify a directed route of the allowed length. Earlier goals on the same lane require a directed cycle.',
             'Account for parked arrivals as physical obstacles, scene horizon, braking and turning feasibility.',
+            'Prioritize cross-district directed routes, several junctions and multiple bends; lane segment counts alone do not measure complexity.',
+            'Use long_route_examples as measured examples, not as identical routes for all cars. Distinct cars need distinct start and goal slots.',
+            'Do not fill large scenarios with same-lane short straight trips. Combine opposing streams, crossings, merging and shared corridors.',
+            'Budget duration for loaded ART speed (about 2.78 m/s), braking and queueing; distance/max_speed is only an optimistic lower bound.',
             'Do not force maximum fleet size onto too few lanes or parking slots; use different lanes or smaller fleets when capacity is inadequate.',
         ],**geometry}

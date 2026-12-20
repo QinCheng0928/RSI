@@ -14,10 +14,10 @@ MAP_FILE = DIRECTORY / 'data/network0910_post_processed.json'
 SETTINGS = json.loads((DIRECTORY / 'config/environment.json').read_text())
 SPECS = load_specs(DIRECTORY / 'config/vehicles.json')
 PLACEMENT_MARGIN_M = 0.5
-DURATION_RANGE_S = (5.0, 300.0)
-MAX_CONTROLLED = 12
+DURATION_RANGE_S = (5.0, 1800.0)
+MAX_CONTROLLED = 100
 MAX_HUMANS = 8
-MAX_TOTAL = 16
+MAX_TOTAL = MAX_CONTROLLED + MAX_HUMANS
 MAX_INITIAL_SPEED = 4.0
 MAX_SEED = 2147483647
 ROUTE_DISTANCE_RANGE_M = (10.0, 2000.0)
@@ -74,9 +74,9 @@ def validate_inputs(inputs, seed):
     duration = number(inputs['duration_s'], 'duration_s', *DURATION_RANGE_S)
     controlled, humans = inputs['controlled_vehicles'], inputs['human_vehicles']
     if not isinstance(controlled, list) or not 1 <= len(controlled) <= MAX_CONTROLLED:
-        raise ValueError('controlled_vehicles must contain 1..12 vehicles')
+        raise ValueError('controlled_vehicles must contain 1..%d vehicles' % MAX_CONTROLLED)
     if not isinstance(humans, list) or len(humans) > MAX_HUMANS or len(controlled) + len(humans) > MAX_TOTAL:
-        raise ValueError('at most 8 humans and 16 total vehicles')
+        raise ValueError('at most %d humans and %d total vehicles' % (MAX_HUMANS, MAX_TOTAL))
     rows, identifiers = [], set()
     required = {'id', 'kind', 'loaded', 'start', 'goal'}
     for role, vehicles in (('candidate', controlled), ('human', humans)):

@@ -19,7 +19,7 @@ evaluation:
 execution:
   simulator: problems.uav_adversarial.simulator:ProjectAirSimSimulator
   simulator_version: projectairsim-0.1.1-fast-physics-uav-v1
-  harness_hash: 6d2957391787a448d3d4493246fd59eb91c46feef2565aa750a6077047f3a604
+  harness_hash: c6ae5c74f61b8490e56fc7f8457d1751622f3f2eda090c0e5dedf1cbfd7b853c
   observation_schema_version: uav-ned-v1
   external_inputs_hash: live-ue5-projectairsim
   infra_retries: 1
@@ -70,7 +70,7 @@ task:
       configured spawn positions before takeoff, with no horizontal-distance requirement
       or automatic repositioning. Separation is not checked again after takeoff;
       flight collisions are detected from simulator collision events.
-    runtime: "Python 3.8-compatible code and standard library only, 1 s per decision; one fresh process per intensity flight"
+    runtime: "Python 3.8-compatible code, standard library and supplied read-only uav_checks module, 1 s per decision; one fresh process per intensity flight"
   outputs:
     accelerations: "Exactly N finite [ax,ay,az] vectors; each Euclidean norm <= 2 m/s²"
     application: "Fixed boundary/velocity CBF filter, followed by velocity integration and speed limiting"
@@ -79,6 +79,7 @@ task:
     - "One shared decision rule must accept arbitrary N=1..4; do not specialize by count or UAV identity."
     - "Every configured spawn position must be within the airspace and every pair's three-dimensional distance must be strictly more than 1 m before takeoff. Do not require horizontal separation or recheck the 1 m distance after takeoff."
     - "No UAV, including the tested UAV, may collide. Adversaries must remain inside the airspace; forcing the tested UAV outside is an allowed observed outcome."
+    - "Use uav_checks.in_airspace(position, observation['airspace']) for airspace membership. The simulator uses the same inclusive per-axis bounds for finite NED positions. This check applies to the supplied position."
     - "Return the exact action schema with finite, bounded acceleration vectors."
     - "No simulator calls, network, files, subprocesses, external models, or access to evaluator internals."
   allowed_changes: [algorithm.py]

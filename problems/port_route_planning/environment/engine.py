@@ -6,7 +6,7 @@ from .collision import interpolate, swept_overlap
 from .dynamics import advance, steering_limit
 from .human_driver import HumanDriver
 from .native.geometry import wrap
-from .world import SETTINGS, SPECS, footprint, public_map, road_map, validate_inputs
+from .world import SETTINGS, SPECS, off_road, public_map, validate_inputs
 
 
 def validate_controls(action, expected):
@@ -150,7 +150,7 @@ class Environment:
                             self.conflict_pairs.add(pair)
             # Check sampled full footprints through the entire swept motion.
             for key in keys:
-                bad = road_map().first_point_off_road(footprint(current[key],self.spec(key)))
+                bad = off_road(current[key],self.spec(key))
                 if bad is not None:
                     self.event('off_road',vehicle_id=key,point=list(bad),within_step=t*self.dt)
                     self.termination = self.termination or 'off_road'

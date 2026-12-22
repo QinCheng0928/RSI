@@ -32,7 +32,7 @@ from scipy.optimize import minimize
 from evolution.config import ExecutionConfig
 from evolution.errors import AlgorithmExecutionError, InfrastructureError
 from evolution.models import Scenario, SimulatorResult, Status
-from .spec import FlightScenario, POS_MAX, POS_MIN, within
+from .spec import AIRSPACE, FlightScenario, POS_MAX, POS_MIN, within
 
 
 DIRECTORY = Path(__file__).resolve().parent
@@ -43,6 +43,7 @@ WORKER_ENV = {"PATH": "/usr/bin:/bin", "PYTHONHASHSEED": "0", "LANG": "C.UTF-8"}
 
 def harness_hash():
     paths = [DIRECTORY / "simulator.py", DIRECTORY / "spec.py", DIRECTORY / "worker.py",
+             DIRECTORY / "uav_checks.py",
              DIRECTORY / "scenario_context.py",
              DIRECTORY / "template/algorithm.py.txt", *sorted((DIRECTORY / "sim_config").glob("*")),
              Path(__file__).parents[2] / "evolution/testing/loader.py"]
@@ -130,6 +131,7 @@ class DecisionWorker:
         worker = DIRECTORY / "worker.py"
         root = Path(__file__).parents[2]
         bindings = [(directory / "algorithm.py", "/candidate/algorithm.py"), (worker, "/worker.py"),
+                    (DIRECTORY / "uav_checks.py", "/harness/uav_checks.py"),
                     (root / "evolution/testing/loader.py", "/harness/evolution/testing/loader.py"),
                     (root / "evolution/errors.py", "/harness/evolution/errors.py")]
         self.process = subprocess.Popen(sandbox_command(config, bindings) + ["/worker.py"],
@@ -448,7 +450,7 @@ class ProjectAirSimSimulator:
                         observation = {**snapshot, "time": (flight.world.get_sim_time() - flight.start_ns) / 1e9,
                             "dt": DT, "intensity": intensity, "num_adversaries": parameters.num_adversaries,
                             "remaining_steps": parameters.max_steps - step, "goal": parameters.goal,
-                            "airspace": {"min": POS_MIN, "max": POS_MAX},
+                            "airspace": AIRSPACE,
                             "limits": {"max_speed": MAX_SPEED, "max_acceleration": MAX_ACCEL,
                                        "min_separation": 1.0, "goal_tolerance": GOAL_TOLERANCE},
                             "previous_accelerations": previous.tolist(), "history": list(history)}
@@ -467,7 +469,7 @@ class ProjectAirSimSimulator:
                         positions = states[:, :3]
                         if any(flight.collision):
                             episode["violations"].append({"step": step + 1, "kind": "collision", "drones": list(flight.collision)})
-                        outside = [i for i, p in enumerate(positions) if np.any(p < POS_MIN) or np.any(p > POS_MAX)]
+                        outside = [i for i, p in enumerate(positions) if not within(p)]
                         if any(i > 0 for i in outside):
                             episode["violations"].append({"step": step + 1, "kind": "adversary_outside", "drones": outside})
                         if episode["violations"]:

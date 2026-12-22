@@ -5,6 +5,7 @@ import math
 from functools import lru_cache
 from pathlib import Path
 
+from ..port_checks import footprint_points
 from .native.geometry import boxes_overlap
 from .native.models import load_specs
 from .native.roadmap import RoadMap
@@ -35,13 +36,8 @@ def box(state, spec):
 
 
 def footprint(state, spec, spacing=None):
-    spacing = spacing or SETTINGS['footprint_spacing_m']
-    # Sample the full body, including interior: a body can span a road hole.
-    nx, ny = math.ceil(spec.length / spacing), math.ceil(spec.width / spacing)
-    co, si = math.cos(state['heading']), math.sin(state['heading'])
-    return [(state['x'] + u * co - v * si, state['y'] + u * si + v * co, 0.0)
-            for u in (-spec.length / 2 + spec.length * i / nx for i in range(nx + 1))
-            for v in (-spec.width / 2 + spec.width * j / ny for j in range(ny + 1))]
+    return list(footprint_points(state, spec.length, spec.width,
+                                 spacing or SETTINGS['footprint_spacing_m']))
 
 
 def off_road(state, spec):
@@ -138,4 +134,5 @@ def public_map():
              for key in sorted(road.lanes)}
     polygons = [coords for _, (coords, _) in sorted(road.drivable_polygons.items())]
     return {'sha256': hashlib.sha256(MAP_FILE.read_bytes()).hexdigest(), 'lanes': lanes,
+            'footprint_spacing_m': SETTINGS['footprint_spacing_m'],
             'drivable_polygons': polygons, 'coordinate_system': 'local map metres; headings radians'}

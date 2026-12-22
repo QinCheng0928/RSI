@@ -11,7 +11,7 @@ sys.path.insert(0, str(DIRECTORY))
 
 # Paths are relative to this directory, regardless of your terminal directory.
 ALGORITHM = 'algorithm.py'
-SCENARIOS = ['scenarios/explore_target_lane_human_88001_v1.json']
+SCENARIOS = ['scenarios/art_long_multi_junction_route.json']
 VISUALIZE = True
 
 

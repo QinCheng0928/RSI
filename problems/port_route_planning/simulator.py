@@ -72,6 +72,7 @@ class DecisionWorker:
         self.selector = selectors.DefaultSelector()
         bindings = [(directory/'algorithm.py','/candidate/algorithm.py'),
                     (DIRECTORY/'worker.py','/worker.py'),
+                    (DIRECTORY/'port_checks.py','/harness/port_checks.py'),
                     (root/'evolution/testing/loader.py','/harness/evolution/testing/loader.py'),
                     (root/'evolution/errors.py','/harness/evolution/errors.py')]
         self.process = subprocess.Popen(sandbox_command(config,bindings)+['/worker.py'],

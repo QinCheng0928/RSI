@@ -1,4 +1,4 @@
-"""Editable multi-vehicle control algorithm. Python 3.8+, standard library only.
+"""Editable multi-vehicle control algorithm. Python 3.8+, standard library and port_checks.
 
 The framework generates Python code; this synchronous solve function runs each
 0.1 simulation second in one persistent, isolated worker per episode. Module
@@ -9,7 +9,7 @@ Observation (local map metres; radians; seconds):
   static_map: present only at step 0, otherwise null. Cache if needed.
     lanes: {lane_id: {points: [[x,y], ...], successors: [lane_id], length: m}}
     drivable_polygons: union of native road-space XY polygons
-    sha256, coordinate_system
+    footprint_spacing_m, sha256, coordinate_system
   vehicles: ALL controlled and human cars, including parked arrivals. Each has:
     id, role (candidate/human), kind (ART/internal/external), loaded,
     x, y, heading, speed, steering, arrived,
@@ -18,6 +18,18 @@ Observation (local map metres; radians; seconds):
             effective_wheelbase, lateral_accel_limit, min_radius
   previous_controls: previous step requested/applied controls keyed by vehicle ID
   goal_tolerances: position_m, heading_rad, speed_mps, hold_s
+
+Shared road check:
+  from port_checks import RoadCheck
+  At step 0, create checker = RoadCheck(observation["static_map"]) and cache it
+  for the episode. Call checker.footprint_on_road(vehicle) for the observed
+  pose, or checker.footprint_on_road(vehicle, predicted_pose) for a proposed
+  {"x": ..., "y": ..., "heading": ...}. Dimensions come from vehicle. The
+  checker uses the simulator's oriented body sampling grid and polygon-edge
+  tolerance of 0.1 m. Use it for each sampled pose along a candidate move.
+  checker.point_on_road(x, y) checks a point only. A passed footprint check
+  concerns the supplied pose only. Planning the motion and checking other
+  vehicles and dynamic constraints remain the controller's responsibility.
 
 Return exactly {"controls": [{"vehicle_id": ID, "acceleration": m/s^2,
                               "steering_rate": rad/s}, ...]}.

@@ -8,22 +8,18 @@ from pydantic import Field, StrictFloat, StrictInt, model_validator
 from evolution.framework import ProblemSpec
 from evolution.models import Correctness, Model, Scenario, SimulatorResult, Status
 
+from .uav_checks import in_airspace
 
 POS_MIN = (-5.0, -15.0, -7.0)
 POS_MAX = (20.0, -5.0, -1.0)
+AIRSPACE = {"min": POS_MIN, "max": POS_MAX}
 SPAWN_Z_MIN = POS_MIN[2] + 2.0
 SPAWN_Z_MAX = POS_MAX[2]
 Vector = List[Union[StrictFloat, StrictInt]]
 
 
-def vector(value):
-    if len(value) != 3 or any(not math.isfinite(x) for x in value):
-        raise ValueError("positions must be finite NED vectors of length three")
-    return value
-
-
 def within(position):
-    return all(lo <= x <= hi for x, lo, hi in zip(vector(position), POS_MIN, POS_MAX))
+    return in_airspace(position, AIRSPACE)
 
 
 def validate_positions(positions):

@@ -3,6 +3,7 @@ import heapq
 import json
 import math
 from pathlib import Path
+from ...port_checks import GRID_SIZE_M, polygon_bounds, polygon_on_road
 from .geometry import distance
 from .road_surface import boundary_envelopes,lane_strip,lane_width
 from .surface_queries import compile_surface,interior_mask,compile_index
@@ -19,16 +20,6 @@ class SpatialGrid:
         for i in range(math.floor((x-radius)/self.size),math.floor((x+radius)/self.size)+1):
             for j in range(math.floor((y-radius)/self.size),math.floor((y+radius)/self.size)+1):
                 yield from self.cells.get((i,j),())
-
-
-def _polygon_contains(x,y,points):
-    inside=False
-    a,b=points[-1]
-    for c,d in points:
-        if (b>y)!=(d>y) and x<(c-a)*(y-b)/(d-b)+a:
-            inside=not inside
-        a,b=c,d
-    return inside
 
 
 def route_offset_scorer(points):
@@ -118,7 +109,8 @@ class RoadMap:
                 for i in range(n+1):
                     t=i/n; x=a['x']+(b['x']-a['x'])*t; y=a['y']+(b['y']-a['y'])*t
                     q=len(self.sample_points); self.sample_points.append((k,x,y)); self.index.add(q,x,y)
-        self.drivable_index=SpatialGrid(20.)
+        self.drivable_index=SpatialGrid(GRID_SIZE_M)
+        self._polygon_strips={}
         self.drivable_polygons={}
         self.lane_areas={}
         for k,lane in self.lanes.items():
@@ -235,7 +227,7 @@ class RoadMap:
         # every native polygon for exact fallback queries at road ends.
         representatives={};self.area_representatives={};self.canonical_area_cache=collections.OrderedDict()
         self.surface_query_cache=collections.OrderedDict()
-        self.drivable_index=SpatialGrid(20.)
+        self.drivable_index=SpatialGrid(GRID_SIZE_M)
         for key in sorted(self.drivable_polygons,key=lambda k:k[0]!='road'):
             polygon,box=self.drivable_polygons[key];shape=tuple(polygon)
             canonical=representatives.get(shape)
@@ -300,10 +292,9 @@ class RoadMap:
         if hasattr(self,'surface_query_cache'):self.surface_query_cache.clear()
         if hasattr(self,'canonical_area_cache'):self.canonical_area_cache.clear()
         xy=[(p['x'],p['y']) for p in points]
-        xs,ys=zip(*xy)
-        margin=.1
-        left,bottom,right,top=min(xs)-margin,min(ys)-margin,max(xs)+margin,max(ys)+margin
-        self.drivable_polygons[key]=(xy,(left,bottom,right,top))
+        bounds=polygon_bounds(xy)
+        self.drivable_polygons[key]=(xy,bounds)
+        left,bottom,right,top=bounds
         size=self.drivable_index.size
         for i in range(math.floor(left/size),math.floor(right/size)+1):
             for j in range(math.floor(bottom/size),math.floor(top/size)+1):
@@ -359,38 +350,9 @@ class RoadMap:
         for key in nearby:
             if areas is not None and key not in areas:
                 continue
-            polygon,(left,bottom,right,top)=self.drivable_polygons[key]
-            if not (left<=x<=right and bottom<=y<=top):
-                continue
-            if len(polygon)>32:
-                # Each horizontal ray can only cross edges within its y strip.
-                # Index both endpoints plus the original 10 cm boundary tolerance.
-                strips=getattr(self,'_polygon_strips',None)
-                if strips is None:strips=self._polygon_strips={}
-                entry=strips.get(key)
-                if entry is None or entry[0] is not polygon:
-                    rows=collections.defaultdict(list)
-                    for a,b in zip(polygon,polygon[1:]+polygon[:1]):
-                        lower=math.floor((min(a[1],b[1])-.1)/4.)
-                        upper=math.floor((max(a[1],b[1])+.1)/4.)
-                        for row in range(lower,upper+1):rows[row].append((a,b))
-                    entry=strips[key]=(polygon,rows)
-                edges=entry[1].get(math.floor(y/4.),())
-                inside=False
-                for (a,b),(c,d) in edges:
-                    if (b>y)!=(d>y) and x<(c-a)*(y-b)/(d-b)+a:inside=not inside
-                if inside:return True
-            else:
-                if _polygon_contains(x,y,polygon):return True
-                edges=zip(polygon,polygon[1:]+polygon[:1])
-            for (a,b),(c,d) in edges:
-                dx,dy=c-a,d-b
-                span=dx*dx+dy*dy
-                if not span:
-                    continue
-                t=max(0.,min(1.,((x-a)*dx+(y-b)*dy)/span))
-                if (x-a-t*dx)**2+(y-b-t*dy)**2<=.1**2:
-                    return True
+            polygon,bounds=self.drivable_polygons[key]
+            if polygon_on_road(x,y,polygon,bounds,self._polygon_strips):
+                return True
         return False
 
     def first_off_road(self,path,lanes=()):

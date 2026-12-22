@@ -1,4 +1,4 @@
-"""Tk presentation of production simulator frames; port_sim colors and symbols."""
+"""Tk presentation of production simulator frames."""
 import json
 import math
 from pathlib import Path
@@ -6,11 +6,13 @@ import queue
 import time
 import tkinter as tk
 from tkinter import ttk
-from symbols import COLORS, draw_symbol
+from symbols import MARKERS, VEHICLE_STYLES, draw_symbol
 
-BG = '#0b1220'
-TEXT = '#e7f1fa'
-MUTED = '#93a7bf'
+BG = '#ffffff'
+TEXT = '#1d2939'
+MUTED = '#526173'
+LANE_BOUNDARY = '#b2bcc7'
+LANE_CENTER = '#d7dee6'
 
 
 class Viewer:
@@ -34,9 +36,9 @@ class Viewer:
         self.root.title('PORTSIM | 独立算法评估 | port_route_planning')
         self.root.geometry('1380x860')
         self.root.configure(bg=BG)
-        top = tk.Frame(self.root, bg='#101b2b')
+        top = tk.Frame(self.root, bg=BG)
         top.pack(fill='x')
-        tk.Label(top, text='PORTSIM  /  独立算法评估', fg=TEXT, bg='#101b2b',
+        tk.Label(top, text='PORTSIM  /  独立算法评估', fg=TEXT, bg=BG,
                  font=('sans', 15, 'bold')).pack(side='left', padx=15, pady=12)
         for text, command in [('播放/暂停',self.toggle),('单步',self.single),
                               ('定位场景',self.fit_case),('全图',self.fit_map)]:
@@ -49,20 +51,30 @@ class Viewer:
         self.choice.bind('<<ComboboxSelected>>', self.change_case)
         self.status = tk.StringVar(value='初始化环境……')
         tk.Label(self.root, textvariable=self.status, fg=MUTED, bg=BG, anchor='w').pack(fill='x', padx=12)
+        legend = tk.Frame(self.root, bg=BG)
+        legend.pack(fill='x', padx=12, pady=6)
+        for label, color in VEHICLE_STYLES.values():
+            entry = tk.Frame(legend, bg=BG)
+            entry.pack(side='left', padx=(0, 16))
+            swatch = tk.Canvas(entry, width=16, height=12, bg=BG, highlightthickness=0)
+            swatch.create_rectangle(0, 0, 16, 12, fill=color, outline='')
+            swatch.pack(side='left')
+            tk.Label(entry, text=label, fg=TEXT, bg=BG).pack(side='left', padx=(4, 0))
         body = tk.Frame(self.root, bg=BG)
         body.pack(fill='both', expand=True)
         self.canvas = tk.Canvas(body, bg=BG, highlightthickness=0)
         self.canvas.pack(side='left', fill='both', expand=True)
-        panel = tk.Frame(body, bg='#101b2b', width=310)
+        panel = tk.Frame(body, bg=BG, width=310)
         panel.pack(side='right', fill='y')
         panel.pack_propagate(False)
-        tk.Label(panel, text='车辆与事件', fg=TEXT, bg='#101b2b', font=('sans',13,'bold')).pack(pady=10)
-        self.details = tk.Text(panel, bg='#101b2b', fg=TEXT, relief='flat', wrap='word', font=('monospace',10))
+        tk.Label(panel, text='车辆与事件', fg=TEXT, bg=BG, font=('sans',13,'bold')).pack(pady=10)
+        self.details = tk.Text(panel, bg=BG, fg=TEXT, relief='flat', wrap='word', font=('monospace',10))
         self.details.pack(fill='both', expand=True, padx=10)
         self.timeline = tk.Scale(self.root, from_=0, to=1, orient='horizontal',
-                                 bg=BG, fg=TEXT, highlightthickness=0, command=self.seek)
+                                 bg=BG, fg=TEXT, troughcolor='#e5eaf0',
+                                 highlightthickness=0, command=self.seek)
         self.timeline.pack(fill='x')
-        tk.Label(self.root, text='滚轮缩放 · 左键拖动地图 · 点击车辆查看状态 · 绿色三角=起点，紫色菱形=终点；人驾车以虚线车身显示。\n'
+        tk.Label(self.root, text='滚轮缩放 · 左键拖动地图 · 点击车辆查看状态 · 绿色三角=起点，紫色菱形=终点。\n'
                  '播放/暂停与单步只控制显示；后台测试持续执行，完整记录始终保存。',
                  bg=BG, fg=MUTED).pack(pady=4)
         self.canvas.bind('<MouseWheel>', self.zoom)
@@ -149,18 +161,18 @@ class Viewer:
             points=boundary.get('points') or []
             if len(points)>1:
                 c.create_line(*[q for p in points for q in self.xy(p['x'],p['y'])],
-                              fill='#29394a',width=1,tags=('world','map'))
+                              fill=LANE_BOUNDARY,width=1,tags=('world','map'))
         for lane in self.map['lanes'].values():
             points=lane['points']
             if len(points)>1:
-                c.create_line(*[q for p in points for q in self.xy(*p)],fill='#1c2b39',tags=('world','map'))
+                c.create_line(*[q for p in points for q in self.xy(*p)],fill=LANE_CENTER,tags=('world','map'))
         if self.current is not None:
             for key,r in self.cases[self.current]['definitions'].items():
                 for label,symbol in [('start','start'),('goal','goal')]:
                     p=r[label];x,y=self.xy(p['x'],p['y'])
                     draw_symbol(c,symbol,x,y,5,tags=('world','endpoint'))
                     c.create_text(x+8,y-8,text=key+(' 起' if label=='start' else ' 终'),anchor='w',
-                                  fill='#77e6ac' if label=='start' else '#bd9bff',tags=('world','endpoint'))
+                                  fill=MARKERS[symbol],tags=('world','endpoint'))
         self.vehicle_items={}
         self.trailed=-1
         self.scene_drawn=True
@@ -185,9 +197,10 @@ class Viewer:
                 for v in f['vehicles']:
                     trails.setdefault(v['id'],[]).extend(self.xy(v['x'],v['y']))
             for key,coords in trails.items():
-                if len(coords)>=4:
-                    kind=case['definitions'].get(key,{}).get('kind','ART')
-                    c.create_line(*coords,fill=COLORS[kind],width=1,tags=('world','trail'))
+                row=case['definitions'].get(key)
+                if row and len(coords)>=4:
+                    _, color=VEHICLE_STYLES[row['kind'],row['role']]
+                    c.create_line(*coords,fill=color,width=1,tags=('world','trail'))
             self.trailed=index
         from problems.port_route_planning.environment.world import SPECS
         c.delete('vehicle')
@@ -201,14 +214,14 @@ class Viewer:
             for u,w in ((spec.length/2,spec.width/2),(spec.length/2,-spec.width/2),
                         (-spec.length/2,-spec.width/2),(-spec.length/2,spec.width/2)):
                 points.extend(self.xy(v['x']+u*co-w*si,v['y']+u*si+w*co))
-            color=COLORS[r['kind']]
-            c.create_polygon(*points,fill=color if r['role']=='candidate' else '#283343',
-                             outline='#ffffff' if key==self.selected else color,width=2,
-                             dash=(4,2) if r['role']=='human' else (),tags=('world','vehicle',key))
+            _, color=VEHICLE_STYLES[r['kind'],r['role']]
+            c.create_polygon(*points,fill=color,outline='',tags=('world','vehicle',key))
             x,y=self.xy(v['x'],v['y'])
             c.create_line(x,y,*self.xy(v['x']+co*spec.length/2,v['y']+si*spec.length/2),
                           arrow='last',fill='#ffffff',tags=('world','vehicle',key))
-            c.create_text(x,y-10,text=key+(' ✓' if v['arrived'] else ''),fill=TEXT,tags=('world','vehicle',key))
+            font=('sans',10,'bold') if key==self.selected else ('sans',10)
+            c.create_text(x,min(points[1::2])-8,text=key+(' ✓' if v['arrived'] else ''),
+                          fill=TEXT,font=font,tags=('world','vehicle',key))
         self.timeline.configure(to=max(1,len(case['frames'])-1))
         if int(self.timeline.get())!=index:
             self.timeline.set(index)
@@ -223,7 +236,9 @@ class Viewer:
         key=self.selected
         v=next((v for v in frame['vehicles'] if v['id']==key),None)
         if v:
-            lines += ['', '选中：'+key,'归属：'+v['role'],
+            row=case['definitions'][key]
+            label, _=VEHICLE_STYLES[row['kind'],row['role']]
+            lines += ['', '选中：'+key,'类别：'+label,'归属：'+v['role'],
                       '坐标：(%.2f, %.2f) m' % (v['x'],v['y']),
                       '速度：%.3f m/s' % v['speed'],
                       '朝向：%.2f°' % math.degrees(v['heading']),

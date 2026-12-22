@@ -1,0 +1,24 @@
+{
+  "scenario_id": "art_long_multi_junction_route",
+  "inputs": {
+    "duration_s": 420,
+    "controlled_vehicles": [
+      {
+        "id": "ART-0",
+        "kind": "ART",
+        "loaded": false,
+        "start": {
+          "lane_id": "85001_3.0.-1.-1",
+          "fraction": 0.11563417269602909
+        },
+        "goal": {
+          "lane_id": "42001_2.0.-5.-1",
+          "fraction": 0.7964066790880431
+        }
+      }
+    ],
+    "human_vehicles": []
+  },
+  "seed": 1,
+  "purpose": "Explore long-distance route planning, consecutive left and right turns across four junctions, and terminal stopping for a single ART."
+}

@@ -157,7 +157,7 @@ class Developer:
                     note = self.context.summarize(cfg.agents.generator, failure_records,
                         {"task": cfg.task.model_dump()}, location + "/failures/" + parent.individual_id + "/combined")
                     failure_records = {"summary": note,
-                        "evidence": self.context.snippets(failure_uses, note["evidence_refs"], radius=0)}
+                        "evidence": self.context.snippets(failure_uses, note["evidence_refs"])}
                 parent_inputs.append({"individual": parent.model_dump(), "needs_repair": assessment.needs_repair,
                     "files": self.store.source(parent),
                     "diagnosis": diagnosis,

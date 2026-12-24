@@ -4,6 +4,8 @@ from evolution.errors import ContractError, InfrastructureError
 from evolution.llm import build_request
 from evolution.models import AnalystOutput, TraceSummary, canonical
 
+SNIPPET_RADIUS = 10  # Simulation steps on each side of a cited observation.
+
 
 def evidence_refs(value):
     if isinstance(value, dict):
@@ -291,7 +293,7 @@ class TraceContext:
         raise InfrastructureError("window analysis reduction exceeded its depth limit")
 
     @staticmethod
-    def snippets(uses, refs, radius=1):
+    def snippets(uses, refs, radius=SNIPPET_RADIUS):
         refs, output = set(refs), []
         for used in uses:
             evidence = used.record.evidence
@@ -321,7 +323,7 @@ class TraceContext:
         return output
 
     def with_evidence(self, payload, uses, refs, profile, role, schema):
-        for radius in (1, 0):
+        for radius in (SNIPPET_RADIUS, 1, 0):
             result = {**payload, "evidence": self.snippets(uses, refs, radius)}
             if self.fits(profile, role, result, schema):
                 return result

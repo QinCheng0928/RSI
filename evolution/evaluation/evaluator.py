@@ -283,7 +283,7 @@ class Evaluator:
             trace.append({"scenario_id": scenario.scenario_id, "summary": summary,
                 "context": used.record.result.context,
                 "evidence": context.snippets([used], set(summary["evidence_refs"]) |
-                    evidence_refs([item for item in checked if item["scenario_id"] == scenario.scenario_id]), radius=0)})
+                    evidence_refs([item for item in checked if item["scenario_id"] == scenario.scenario_id]))})
         profile = {"individual_alias": alias, "execution_status": "EXECUTABLE", "correctness_pass": True,
             "anomalies": checked, "strengths": verdicts.strengths, "tradeoffs": verdicts.tradeoffs,
             "trace": trace, "evidence_refs": sorted(evidence_index)}

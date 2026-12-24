@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import sys
 from pathlib import Path
@@ -53,8 +54,48 @@ class OpenAIClient:
         self.profiles, self.store = profiles, store
         self.clients: Dict[str, OpenAI] = {}
 
+    def _restore(self, profile, role, payload, schema, prefix, validate):
+        # A prefix identifies one logical call (including analyst, window and
+        # comparison order). Never share replies across independent calls.
+        directory = self.store.path(prefix + "/llm")
+        if not directory.is_dir():
+            return None
+        settings = self.profiles[profile]
+        expected = {"profile": profile, "base_url": settings.base_url,
+                    **build_request(settings, role, payload, schema)}
+        for path in sorted(directory.glob("*/response.json"), reverse=True):
+            if (path.parent / "error.json").exists():
+                continue
+            try:
+                request = json.loads((path.parent / "request.json").read_text())
+                # A successful correction answers the same original task.
+                if request != expected:
+                    message = request["messages"][1]
+                    original = json.loads(message["content"])
+                    del original["output_correction"]
+                    message["content"] = canonical(original)
+                    if request != expected:
+                        continue
+                choice = json.loads(path.read_text())["choices"][0]
+                message = choice["message"]
+                if choice["finish_reason"] != "stop" or message.get("refusal") or not message.get("content"):
+                    continue
+                parsed = schema.model_validate_json(message["content"])
+            except (FileNotFoundError, ValueError, KeyError, IndexError, TypeError, AttributeError):
+                continue
+            if validate is not None:
+                try:
+                    validate(parsed)
+                except ContractError:
+                    continue
+            return parsed
+        return None
+
     def ask(self, profile: str, role: str, payload: Dict[str, Any], schema: Type[T], prefix: str,
             validate: Optional[Callable[[T], None]] = None) -> T:
+        saved = self._restore(profile, role, payload, schema, prefix, validate)
+        if saved is not None:
+            return saved
         correction = None
         for attempt in range(2):
             try:

@@ -182,6 +182,10 @@ class Store:
         stage = self.read(prefix + "/stage.json")["stage"] if checkpoint.exists() else "GENERATION"
         if stage not in ("GENERATION", "TESTING", "EVALUATION"):
             raise ContractError("unknown generation recovery stage")
+        # Generation and evaluation replay deterministic work against the
+        # same immutable inputs. Keep their call logs and completed outputs.
+        if checkpoint.exists() and stage in ("GENERATION", "EVALUATION"):
+            return prefix, stage
         self.discard_uncommitted(generation - 1, prefix, stage)
         self.pointer(prefix + "/stage.json", {"stage": stage})
         return prefix, stage
@@ -242,9 +246,12 @@ class Store:
                 remove = list(keep_path.iterdir())
             else:
                 names = ["evaluation", "runtime_state.json", "memory_event.json"]
-                if stage == "TESTING":
-                    names.append("testing")
                 remove = [keep_path / name for name in names]
+                if stage == "TESTING":
+                    # Simulator retries create new execution IDs. Retain the
+                    # scenario-generation call, but rebuild execution records.
+                    remove.extend(path for path in (keep_path / "testing").glob("*")
+                                  if path.name != "scenario_generation")
             for path in remove:
                 if path.name != "stage.json" and path.exists():
                     if path.is_dir():

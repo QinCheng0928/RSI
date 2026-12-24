@@ -226,6 +226,8 @@ class Evaluator:
                     returned = [v.claim_id for v in part.verdicts]
                     unexpected = set(returned) - required
                     duplicate_count = len(returned) - len(set(returned))
+                    if followup and required.difference(returned):
+                        raise ContractError(f"arbiter missing verdicts: {sorted(required.difference(returned))}")
                     if unexpected or duplicate_count:
                         raise ContractError("arbiter must decide exactly the claims in its input batch: "
                             f"unexpected={sorted(unexpected)}, duplicate_count={duplicate_count}; "
